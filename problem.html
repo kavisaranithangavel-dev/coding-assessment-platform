@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block body %}
+<h1>{{ p.title }}</h1><p>{{ p.text }}</p>
+<textarea id="code" spellcheck="false" aria-label="Your Python code">{{ p.starter }}</textarea>
+<p><button id="run" disabled>Loading Python…</button></p>
+<pre id="out" aria-live="polite"></pre>
+<script>const TESTS = {{ p.tests|tojson }}, SLUG = {{ slug|tojson }};</script>
+<script src="/static/editor.js"></script>{% endblock %}

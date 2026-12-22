@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CodeArena</title><link rel="stylesheet" href="/static/style.css"></head>
+<body><nav><a href="/"><b>CodeArena</b></a>{% if session.uid %}<a href="/logout">Log out</a>{% endif %}</nav>
+<main>{% for m in get_flashed_messages() %}<p class="note">{{ m }}</p>{% endfor %}
+{% block body %}{% endblock %}</main></body></html>

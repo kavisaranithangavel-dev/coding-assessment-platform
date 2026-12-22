@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}
+<h1>Submissions</h1>
+<table><tr><th>Candidate</th><th>Problem</th><th>Score</th><th>Time (UTC)</th><th>Code</th></tr>
+{% for r in rows %}<tr><td>{{ r.user.name }}</td><td>{{ problems[r.problem].title if r.problem in problems else r.problem }}</td>
+<td>{{ r.passed }}/{{ r.total }}</td><td>{{ r.created }}</td><td><details><summary>View</summary><pre>{{ r.code }}</pre></details></td></tr>
+{% else %}<tr><td colspan="5">No submissions yet.</td></tr>{% endfor %}</table>{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block body %}
+<h1>Sign in to take the test</h1>
+<form method="post" class="login">
+<label>Name <input name="name" required maxlength="40"></label>
+<label>Password <input name="password" type="password" required></label>
+<button name="action" value="login">Log in</button>
+<button name="action" value="register" class="plain">Create account</button>
+</form>{% endblock %}

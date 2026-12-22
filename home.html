@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}
+<h1>Problems</h1>
+<table><tr><th>Problem</th><th>Level</th><th>Your best</th></tr>
+{% for slug, p in problems.items() %}<tr><td><a href="/problem/{{ slug }}">{{ p.title }}</a></td>
+<td>{{ p.level }}</td><td>{% if slug in best %}{{ best[slug] }} of {{ p.tests|length }}{% else %}Not tried{% endif %}</td></tr>{% endfor %}
+</table>{% endblock %}
