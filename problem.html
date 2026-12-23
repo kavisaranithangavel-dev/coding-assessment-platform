@@ -1,7 +1,127 @@
-{% extends "base.html" %}{% block body %}
-<h1>{{ p.title }}</h1><p>{{ p.text }}</p>
-<textarea id="code" spellcheck="false" aria-label="Your Python code">{{ p.starter }}</textarea>
-<p><button id="run" disabled>Loading Python…</button></p>
-<pre id="out" aria-live="polite"></pre>
-<script>const TESTS = {{ p.tests|tojson }}, SLUG = {{ slug|tojson }};</script>
-<script src="/static/editor.js"></script>{% endblock %}
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ p.title }} - CodePortal</title>
+<style>
+  *{box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif}
+  body{margin:0; background:#f8fafc}
+  .top{background:#0a4a4a; color:#fff; padding:12px 18px; display:flex; justify-content:space-between; align-items:center}
+  .top a{color:#fff; text-decoration:none; font-weight:700}
+  .timer{background:#fef3c7; color:#0a4a4a; padding:6px 14px; border-radius:20px; font-weight:800; font-size:14px}
+  .wrap{display:flex; gap:16px; padding:16px; max-width:1200px; margin:0 auto; flex-wrap:wrap}
+  .left{flex:1; min-width:280px; background:#fff; border-radius:14px; padding:20px; border:1px solid #e2e8f0; height:fit-content}
+  .badge{display:inline-block; padding:4px 10px; border-radius:20px; font-size:12px; font-weight:bold}
+  .Easy{background:#dcfce7; color:#166534} .Medium{background:#fef9c3; color:#854d0e} .Hard{background:#fee2e2; color:#991b1b}
+  .right{flex:1.3; min-width:300px; background:#1e293b; border-radius:14px; padding:16px; color:#fff}
+  textarea{width:100%; height:320px; background:#0f172a; color:#a7f3d0; border:1px solid #334155; border-radius:10px; padding:14px; font-family:Consolas,monospace; font-size:15px; line-height:1.6; outline:none; resize:vertical}
+  .btn{border:none; padding:12px 22px; border-radius:10px; font-weight:800; cursor:pointer; font-size:15px}
+  .btn-run{background:#22c55e; color:#fff}
+  .btn-submit{background:#fef3c7; color:#0a4a4a; margin-left:8px}
+  .btn:disabled{opacity:0.5}
+  pre{background:#0f172a; color:#e2e8f0; padding:14px; border-radius:10px; white-space:pre-wrap; font-size:14px; min-height:80px; margin-top:12px}
+  .ok{color:#4ade80} .bad{color:#f87171}
+  @media(max-width:700px){ .wrap{flex-direction:column} }
+</style>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+</head>
+<body>
+
+<div class="top">
+  <a href="/">← CodePortal</a>
+  <div><span class="timer">⏱️ <span id="time">60:00</span></span> &nbsp; <a href="/">✕ Exit Test</a></div>
+</div>
+
+<div class="wrap">
+  <!-- LEFT: QUESTION -->
+  <div class="left">
+    <span class="badge {{ p.level }}">{{ p.level }}</span>
+    <h1 style="margin:10px 0 8px">{{ p.title }}</h1>
+    <p style="color:#475569; line-height:1.6; font-size:16px">{{ p.text }}</p>
+    <hr style="border:1px solid #eee">
+    <h3>Examples</h3>
+    <div id="examples" style="font-size:14px; color:#334155"></div>
+    <p style="background:#f0fdfa; padding:12px; border-radius:10px; font-size:13px; color:#0f4c4c">💡 Write a function <b>def solve(...)</b> — same name as in starter code. Don't use input().</p>
+    <a href="/" style="color:#0f4c4c; font-weight:700">← Back to all problems</a>
+  </div>
+
+  <!-- RIGHT: EDITOR -->
+  <div class="right">
+    <div style="display:flex; justify-content:space-between; margin-bottom:10px"><b>🐍 Python Editor</b><span id="status" style="color:#facc15; font-size:13px">Loading Python...</span></div>
+    <textarea id="code" spellcheck="false">{{ p.starter }}</textarea>
+    <div style="margin-top:12px">
+      <button class="btn btn-run" id="run" disabled onclick="runCode(false)">▶ Run Tests</button>
+      <button class="btn btn-submit" id="submitBtn" disabled onclick="runCode(true)">✅ Submit</button>
+    </div>
+    <pre id="out">Click Run Tests to check your code...</pre>
+  </div>
+</div>
+
+<script>
+const TESTS = {{ p.tests|tojson }};
+const SLUG = {{ slug|tojson }};
+let pyodide = null;
+let seconds = 60*60;
+setInterval(()=>{ seconds--; if(seconds<0) seconds=0; let m=Math.floor(seconds/60), s=seconds%60; document.getElementById('time').innerText = String(m).padStart(2,'0')+":"+String(s).padStart(2,'0'); },1000);
+
+// Show examples
+document.getElementById('examples').innerHTML = TESTS.map((t,i)=>{
+  return `<div style="background:#f8fafc; padding:10px; border-radius:8px; margin-bottom:8px"><b>Test ${i+1}:</b> solve(${t[0].map(a=>JSON.stringify(a)).join(', ')}) = ${JSON.stringify(t[1])}</div>`;
+}).join('');
+
+// Load Pyodide
+async function init(){
+  try{
+    pyodide = await loadPyodide();
+    document.getElementById('status').innerText = '✅ Python Ready';
+    document.getElementById('status').style.color = '#4ade80';
+    document.getElementById('run').disabled = false;
+    document.getElementById('submitBtn').disabled = false;
+  }catch(e){
+    document.getElementById('status').innerText = '❌ Failed to load Python - Refresh page';
+    document.getElementById('out').innerText = 'Python failed to load. Check internet and refresh.\nError: '+e;
+  }
+}
+init();
+
+async function runCode(isSubmit){
+  const code = document.getElementById('code').value;
+  const out = document.getElementById('out');
+  out.innerText = 'Running...';
+  let passed = 0;
+  let lines = [];
+  try{
+    pyodide.globals.set("user_code", code);
+    pyodide.runPython("exec(user_code)");
+    for(let i=0;i<TESTS.length;i++){
+      let args = TESTS[i][0];
+      let expected = TESTS[i][1];
+      pyodide.globals.set("test_args", args);
+      let result = pyodide.runPython(`solve(*test_args)`);
+      // Convert PyProxy to JS
+      let jsResult = result;
+      try{ if(result && result.toJs) jsResult = result.toJs({dict_converter: Object.fromEntries}); }catch(e){}
+      // Deep compare via JSON
+      let ok = JSON.stringify(jsResult) === JSON.stringify(expected);
+      if(ok) passed++;
+      lines.push(`Test ${i+1}: ${ok ? '✅ PASS' : '❌ FAIL'}  Got ${JSON.stringify(jsResult)}  Expected ${JSON.stringify(expected)}`);
+      try{ if(result && result.destroy) result.destroy(); }catch(e){}
+    }
+    out.innerHTML = `<b>${passed} / ${TESTS.length} tests passed</b>\n` + lines.join('\n');
+    if(isSubmit){
+      if(passed === TESTS.length){
+        out.innerHTML += `\n\n🎉 All Passed! Saving...`;
+        await fetch(`/submit/${SLUG}`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({passed: passed, code: code})});
+        out.innerHTML += `\n✅ Saved! Go back to see Solved.`;
+      } else {
+        await fetch(`/submit/${SLUG}`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({passed: passed, code: code})});
+        out.innerHTML += `\n⚠️ Saved ${passed}/${TESTS.length}. Fix and run again.`;
+      }
+    }
+  }catch(e){
+    out.innerText = '❌ Error in your code:\n' + e;
+  }
+}
+</script>
+</body>
+</html>
