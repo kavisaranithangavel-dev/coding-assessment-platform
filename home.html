@@ -93,18 +93,48 @@
   </div>
 
   <!-- TAB 2 : REVIEW -->
-  <div id="tab-review" style="display:none; padding:18px">
-    <h3 style="margin:0 0 8px">📋 Test sheets review</h3>
-    <p style="color:#475569; margin:0 0 12px">Your progress so far. Solve problems to increase your score.</p>
-    <div style="display:flex; gap:12px; flex-wrap:wrap">
-      <div style="background:#f0fdfa; padding:14px 18px; border-radius:12px; flex:1"><b style="font-size:22px">{{ best|length }} / 20</b><br><small>Solved</small></div>
-      <div style="background:#fefce8; padding:14px 18px; border-radius:12px; flex:1"><b style="font-size:22px">{{ 20 - (best|length) }}</b><br><small>Remaining</small></div>
-      <div style="background:#f0fdfa; padding:14px 18px; border-radius:12px; flex:1"><b style="font-size:22px">100%</b><br><small>Test Completed Setup</small></div>
-    </div>
-    <a href="#problems" style="display:inline-block; margin-top:14px; background:#0f4c4c; color:#fff; padding:10px 18px; border-radius:8px; text-decoration:none; font-weight:700">Continue Test →</a>
-  </div>
-</div>
+ <!-- TAB 2 : RESULTS - No Schedule -->
+<div id="tab-review" style="display:none; padding:18px">
+  <h3 style="margin:0 0 4px">📋 Test Sheet Review - Results</h3>
+  <p style="color:#475569; margin:0 0 14px; font-size:14px">Results of tests attended by students. Latest attempt on top.</p>
 
+  <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:14px">
+    <div style="background:#f0fdfa; padding:14px 18px; border-radius:12px; flex:1"><b style="font-size:22px">{{ best|length }} / 20</b><br><small>Problems Solved</small></div>
+    <div style="background:#fefce8; padding:14px 18px; border-radius:12px; flex:1"><b style="font-size:22px">{{ results|length }}</b><br><small>Total Attempts</small></div>
+    <div style="background:#ecfdf5; padding:14px 18px; border-radius:12px; flex:1"><b style="font-size:22px">{{ results|selectattr('passed')|selectattr('passed','equalto', results[0].total if results else 0)|list|length if results else 0 }} Full Pass</b><br><small>100% Score</small></div>
+  </div>
+
+  {% if results %}
+  <div style="overflow-x:auto">
+  <table style="width:100%; border-collapse:collapse; font-size:14px">
+    <tr style="background:#0f4c4c; color:#fff">
+      <th style="padding:10px; text-align:left; border-radius:8px 0 0 0">Problem</th>
+      <th style="padding:10px">Score</th>
+      <th style="padding:10px">Result</th>
+      <th style="padding:10px; text-align:left; border-radius:0 8px 0 0">Time</th>
+    </tr>
+    {% for r in results %}
+    <tr style="border-bottom:1px solid #eee">
+      <td style="padding:10px; font-weight:700">{{ problems[r.problem].title if r.problem in problems else r.problem }}</td>
+      <td style="padding:10px; text-align:center"><b>{{ r.passed }} / {{ r.total }}</b></td>
+      <td style="padding:10px; text-align:center">
+        {% if r.passed == r.total %} <span style="background:#dcfce7; color:#166534; padding:4px 10px; border-radius:20px; font-weight:700">✅ Passed</span>
+        {% elif r.passed == 0 %} <span style="background:#fee2e2; color:#991b1b; padding:4px 10px; border-radius:20px; font-weight:700">❌ Failed</span>
+        {% else %} <span style="background:#fef9c3; color:#854d0e; padding:4px 10px; border-radius:20px; font-weight:700">⚠️ Partial</span> {% endif %}
+      </td>
+      <td style="padding:10px; color:#64748b">{{ r.created.strftime('%d %b, %I:%M %p') if r.created else '-' }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+  {% else %}
+  <div style="text-align:center; padding:30px; background:#f8fafc; border-radius:12px; color:#64748b">
+    <div style="font-size:40px">📝</div>
+    <b>No test attended yet</b><br>Solve any problem and submit — result will appear here automatically.
+  </div>
+  {% endif %}
+  <a href="#problems" style="display:inline-block; margin-top:14px; background:#0f4c4c; color:#fff; padding:10px 18px; border-radius:8px; text-decoration:none; font-weight:700">Continue Test →</a>
+</div>
 <div class="features">
   <div class="feat"><div style="font-size:28px">🧩</div><h3>20 Coding Problems</h3><p>Strings, lists, maths, logic - Easy to Hard.</p></div>
   <div class="feat"><div style="font-size:28px">⚡</div><h3>Instant Checking</h3><p>Run Python in browser and see pass / fail immediately.</p></div>
