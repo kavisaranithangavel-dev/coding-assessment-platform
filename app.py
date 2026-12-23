@@ -29,13 +29,9 @@ class Submission(db.Model):
 with app.app_context():
     db.create_all()
 
-def login_required(view):
-    @wraps(view)
-    def wrapped(*args, **kwargs):
-        if not db.session.get(User, session.get("uid", 0)):
-            return redirect("/login")
-        return view(*args, **kwargs)
-    return wrapped
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    return redirect("/")
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
