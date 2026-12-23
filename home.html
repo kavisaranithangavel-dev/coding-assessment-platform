@@ -1,6 +1,108 @@
-{% extends "base.html" %}{% block body %}
-<h1>Problems</h1>
-<table><tr><th>Problem</th><th>Level</th><th>Your best</th></tr>
-{% for slug, p in problems.items() %}<tr><td><a href="/problem/{{ slug }}">{{ p.title }}</a></td>
-<td>{{ p.level }}</td><td>{% if slug in best %}{{ best[slug] }} of {{ p.tests|length }}{% else %}Not tried{% endif %}</td></tr>{% endfor %}
-</table>{% endblock %}
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodePortal - Assessment software for Students</title>
+<style>
+  *{box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif}
+  body{margin:0; background:#fff; color:#0f2e2e}
+  /* TOP NAV - like TestPortal */
+  .nav{background:#fff; display:flex; align-items:center; justify-content:space-between; padding:16px 24px; position:sticky; top:0; z-index:10; box-shadow:0 1px 0 #eee}
+  .logo{font-size:26px; font-weight:800; color:#0f4c4c; display:flex; align-items:center; gap:6px}
+  .logo span{color:#00b894}
+  .nav-links{display:none; gap:28px; color:#333; font-weight:600; font-size:15px}
+  .nav-links a{color:#333; text-decoration:none}
+  .btn-login{border:2px solid #0f4c4c; color:#0f4c4c; padding:9px 20px; border-radius:8px; font-weight:700; text-decoration:none; background:#fff}
+  .btn-signup{background:#0f4c4c; color:#fff; padding:11px 22px; border-radius:8px; font-weight:700; text-decoration:none; margin-left:10px}
+  @media(min-width:800px){ .nav-links{display:flex} }
+  /* HERO - dark teal like screenshot */
+  .hero{background:#0a4a4a; color:white; text-align:center; padding:60px 20px 90px; position:relative; overflow:hidden}
+  .hero h1{font-size:38px; line-height:1.15; margin:0; color:#a7f3d0; font-weight:800}
+  @media(min-width:700px){ .hero h1{font-size:54px} }
+  .hero p{max-width:650px; margin:18px auto 28px; font-size:17px; line-height:1.6; color:#e6fffa; opacity:0.95}
+  .btn-yellow{background:#fef3c7; color:#0a4a4a; padding:15px 28px; border-radius:10px; font-weight:800; font-size:17px; text-decoration:none; display:inline-block; box-shadow:0 8px 20px rgba(0,0,0,0.2)}
+  .shape{position:absolute; width:110px; height:280px; background:linear-gradient(#00e676,#00b894); border-radius:60px; opacity:0.9; transform:rotate(25deg)}
+  .s1{left:-20px; top:80px} .s2{right:-30px; top:40px; transform:rotate(-25deg)} .s3{left:12%; bottom:-60px; width:90px; height:180px}
+  /* DASHBOARD PREVIEW CARD */
+  .preview{max-width:950px; margin:-55px auto 0; background:#fff; border-radius:16px; box-shadow:0 20px 50px rgba(0,0,0,0.25); overflow:hidden; position:relative; z-index:5; border:1px solid #e5e7eb}
+  .preview-top{display:flex; justify-content:space-between; padding:14px 18px; background:#f8fafc; border-bottom:1px solid #eee; font-weight:700; font-size:14px}
+  .preview-body{display:flex; gap:18px; padding:18px; text-align:left}
+  .preview-left{flex:1}
+  .bar{height:8px; background:#dcfce7; border-radius:10px; margin:10px 0}
+  .bar i{display:block; height:8px; background:#22c55e; border-radius:10px; width:100%}
+  /* FEATURES */
+  .features{max-width:1000px; margin:40px auto; padding:0 20px; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px}
+  .feat{background:#f0fdfa; border:1px solid #ccfbf1; border-radius:16px; padding:20px}
+  .feat h3{margin:8px 0 6px} .feat p{margin:0; color:#475569; font-size:14px; line-height:1.5}
+  /* PROBLEMS */
+  .wrap{max-width:1000px; margin:10px auto 40px; padding:0 20px}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px}
+  .card{background:#fff; border:1px solid #e2e8f0; border-radius:16px; padding:18px; text-decoration:none; color:#0f172a; display:block; box-shadow:0 2px 8px rgba(0,0,0,0.05)}
+  .card:hover{border-color:#0f4c4c; transform:translateY(-3px)}
+  .badge{display:inline-block; padding:4px 10px; border-radius:20px; font-size:12px; font-weight:bold}
+  .Easy{background:#dcfce7; color:#166534} .Medium{background:#fef9c3; color:#854d0e} .Hard{background:#fee2e2; color:#991b1b}
+  .card h3{margin:10px 0 6px} .card p{margin:0; color:#64748b; font-size:14px}
+  .footer{text-align:center; padding:30px; background:#0a4a4a; color:#a7f3d0; font-size:14px}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<div class="nav">
+  <div class="logo"><span>✔</span> codeportal</div>
+  <div class="nav-links"><a href="#">Product</a><a href="#problems">Problems</a><a href="#">Use cases</a><a href="#">Pricing</a><a href="#">Resources</a></div>
+  <div><a class="btn-login" href="#problems">Login</a><a class="btn-signup" href="#problems">Start Test →</a></div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="shape s1"></div><div class="shape s2"></div><div class="shape s3"></div>
+  <h1>Assessment software<br>tailored for students</h1>
+  <p>Avoid boring theory and pointless interviews. See your coding progress. Take Python tests to prove your skills and knowledge.</p>
+  <a class="btn-yellow" href="#problems">Create your online assessment →</a>
+</div>
+
+<!-- PREVIEW LIKE IN SCREENSHOT -->
+<div class="preview">
+  <div class="preview-top"><span>✔ Skills and knowledge assessment</span><span>🕒 Test sheets review</span></div>
+  <div class="preview-body">
+    <div class="preview-left">
+      <b>Test configuration</b><br><small>100% completed</small>
+      <div class="bar"><i></i></div>
+      <small>✅ 20 Problems &nbsp; • &nbsp; ⭐ Easy to Hard &nbsp; • &nbsp; ⚡ Instant Result</small>
+    </div>
+    <div style="flex:1; background:#f1f5f9; border-radius:12px; padding:14px; font-size:14px; color:#334155">
+      <b>📅 Dates &nbsp; All dates</b><br><br>
+      👤 Respondent view &nbsp; • &nbsp; 📊 Live Score<br><br>
+      <span style="color:#16a34a; font-weight:700">● Live Now - Start Anytime</span>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<div class="features">
+  <div class="feat"><div style="font-size:28px">🧩</div><h3>20 Coding Problems</h3><p>From Easy to Hard - strings, lists, maths, logic.</p></div>
+  <div class="feat"><div style="font-size:28px">⚡</div><h3>Instant Checking</h3><p>Run your Python code in browser and see pass / fail immediately.</p></div>
+  <div class="feat"><div style="font-size:28px">🏆</div><h3>Track Progress</h3><p>See how many tests you passed and which problems you solved.</p></div>
+  <div class="feat"><div style="font-size:28px">🎓</div><h3>For Students</h3><p>No login needed. Perfect for college assessment & practice.</p></div>
+</div>
+
+<!-- PROBLEMS LIST -->
+<div class="wrap" id="problems">
+  <h2 style="font-size:28px; margin:10px 0 6px">Choose Your Test 👇</h2>
+  <p style="color:#64748b; margin:0 0 18px">Click any problem to start coding. No login required.</p>
+  <div class="grid">
+    {% for slug, p in problems.items() %}
+    <a class="card" href="/problem/{{ slug }}">
+      <span class="badge {{ p.level }}">{{ p.level }}</span>
+      <h3>{{ p.title }}</h3>
+      <p>{{ p.text }}</p>
+      <div style="margin-top:12px; font-size:13px; font-weight:bold; color:#16a34a">{% if best.get(slug) %}✅ Solved - {{ best.get(slug) }}/{{ p.tests|length }} tests{% else %}▶️ Start Solving{% endif %}</div>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="footer">CodePortal • Made for Python Learners • Practice • Build • Win 🏆</div>
+</body>
+</html>
