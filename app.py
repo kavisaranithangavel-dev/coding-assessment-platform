@@ -2,7 +2,6 @@ import os
 from functools import wraps
 from flask import Flask, render_template, request, redirect, session, jsonify, flash, abort, Response
 from flask_sqlalchemy import SQLAlchemy
-from werkzeug.security import generate_password_hash, check_password_hash
 from problems import PROBLEMS
 
 app = Flask(__name__, template_folder='.', static_folder='.', static_url_path='')
@@ -28,35 +27,28 @@ class Submission(db.Model):
 
 with app.app_context():
     db.create_all()
+    # Create one Guest user so submissions work without login
+    if not db.session.get(User, 1):
+        db.session.add(User(id=1, name="Guest", password="guest"))
+        db.session.commit()
+
+def login_required(view):
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        # NO LOGIN - everyone is Guest
+        session["uid"] = 1
+        return view(*args, **kwargs)
+    return wrapped
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
+    # Login page deleted - go straight to home
     return redirect("/")
-
-@app.route("/login", methods=["GET", "POST"])
-def login():
-    if request.method == "POST":
-        name = request.form["name"].strip()[:40]
-        pw = request.form["password"]
-        user = User.query.filter_by(name=name).first()
-        if request.form["action"] == "register":
-            if user or not name or len(pw) < 6:
-                flash("Pick an unused name and a password of 6 or more characters.")
-                return redirect("/login")
-            user = User(name=name, password=generate_password_hash(pw))
-            db.session.add(user)
-            db.session.commit()
-        elif not user or not check_password_hash(user.password, pw):
-            flash("Name or password is wrong.")
-            return redirect("/login")
-        session["uid"] = user.id
-        return redirect("/")
-    return render_template("login.html")
 
 @app.route("/logout")
 def logout():
     session.clear()
-    return redirect("/login")
+    return redirect("/")
 
 @app.route("/")
 @login_required
