@@ -54,9 +54,10 @@ def logout():
 @login_required
 def home():
     best = {}
-    for s in Submission.query.filter_by(user_id=session["uid"]):
+    rows = Submission.query.filter_by(user_id=session["uid"]).order_by(Submission.id.desc()).limit(50).all()
+    for s in rows:
         best[s.problem] = max(best.get(s.problem, 0), s.passed)
-    return render_template("home.html", problems=PROBLEMS, best=best)
+    return render_template("home.html", problems=PROBLEMS, best=best, results=rows)
 
 @app.route("/problem/<slug>")
 @login_required
