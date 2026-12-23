@@ -6,94 +6,118 @@
 <style>
   *{box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif}
   body{margin:0; background:#fff; color:#0f2e2e}
-  /* TOP NAV - like TestPortal */
   .nav{background:#fff; display:flex; align-items:center; justify-content:space-between; padding:16px 24px; position:sticky; top:0; z-index:10; box-shadow:0 1px 0 #eee}
-  .logo{font-size:26px; font-weight:800; color:#0f4c4c; display:flex; align-items:center; gap:6px}
+  .logo{font-size:26px; font-weight:800; color:#0f4c4c}
   .logo span{color:#00b894}
-  .nav-links{display:none; gap:28px; color:#333; font-weight:600; font-size:15px}
+  .nav-links{display:none; gap:28px; font-weight:600; font-size:15px}
   .nav-links a{color:#333; text-decoration:none}
-  .btn-login{border:2px solid #0f4c4c; color:#0f4c4c; padding:9px 20px; border-radius:8px; font-weight:700; text-decoration:none; background:#fff}
-  .btn-signup{background:#0f4c4c; color:#fff; padding:11px 22px; border-radius:8px; font-weight:700; text-decoration:none; margin-left:10px}
   @media(min-width:800px){ .nav-links{display:flex} }
-  /* HERO - dark teal like screenshot */
+  .btn-signup{background:#0f4c4c; color:#fff; padding:11px 22px; border-radius:8px; font-weight:700; text-decoration:none}
   .hero{background:#0a4a4a; color:white; text-align:center; padding:60px 20px 90px; position:relative; overflow:hidden}
   .hero h1{font-size:38px; line-height:1.15; margin:0; color:#a7f3d0; font-weight:800}
   @media(min-width:700px){ .hero h1{font-size:54px} }
-  .hero p{max-width:650px; margin:18px auto 28px; font-size:17px; line-height:1.6; color:#e6fffa; opacity:0.95}
-  .btn-yellow{background:#fef3c7; color:#0a4a4a; padding:15px 28px; border-radius:10px; font-weight:800; font-size:17px; text-decoration:none; display:inline-block; box-shadow:0 8px 20px rgba(0,0,0,0.2)}
+  .hero p{max-width:650px; margin:18px auto 28px; font-size:17px; line-height:1.6}
+  .btn-yellow{background:#fef3c7; color:#0a4a4a; padding:15px 28px; border-radius:10px; font-weight:800; font-size:17px; text-decoration:none; display:inline-block}
   .shape{position:absolute; width:110px; height:280px; background:linear-gradient(#00e676,#00b894); border-radius:60px; opacity:0.9; transform:rotate(25deg)}
-  .s1{left:-20px; top:80px} .s2{right:-30px; top:40px; transform:rotate(-25deg)} .s3{left:12%; bottom:-60px; width:90px; height:180px}
-  /* DASHBOARD PREVIEW CARD */
+  .s1{left:-20px; top:80px} .s2{right:-30px; top:40px; transform:rotate(-25deg)}
   .preview{max-width:950px; margin:-55px auto 0; background:#fff; border-radius:16px; box-shadow:0 20px 50px rgba(0,0,0,0.25); overflow:hidden; position:relative; z-index:5; border:1px solid #e5e7eb}
-  .preview-top{display:flex; justify-content:space-between; padding:14px 18px; background:#f8fafc; border-bottom:1px solid #eee; font-weight:700; font-size:14px}
-  .preview-body{display:flex; gap:18px; padding:18px; text-align:left}
-  .preview-left{flex:1}
-  .bar{height:8px; background:#dcfce7; border-radius:10px; margin:10px 0}
-  .bar i{display:block; height:8px; background:#22c55e; border-radius:10px; width:100%}
-  /* FEATURES */
-  .features{max-width:1000px; margin:40px auto; padding:0 20px; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px}
+  .preview-top{display:flex; justify-content:space-between; padding:0; background:#f8fafc; border-bottom:1px solid #eee}
+  .tab{flex:1; padding:14px; text-align:center; font-weight:700; font-size:14px; cursor:pointer; border:none; background:transparent}
+  .tab.active{background:#fff; border-bottom:3px solid #0f4c4c}
+  .preview-body{padding:18px; display:flex; gap:18px; flex-wrap:wrap}
+  .preview-left{flex:1; min-width:260px}
+  .bar{height:10px; background:#dcfce7; border-radius:10px; margin:10px 0; overflow:hidden}
+  .bar i{display:block; height:10px; background:#22c55e; border-radius:10px; width:100%}
+  .config-item{display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px dashed #eee; font-size:14px}
+  .date-box{flex:1; min-width:260px; background:#f1f5f9; border-radius:12px; padding:14px}
+  .date-box input{width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1; margin-top:8px; font-size:15px}
+  .chip{display:inline-block; background:#fff; border:1px solid #ddd; padding:6px 12px; border-radius:20px; font-size:13px; margin:4px 4px 0 0; cursor:pointer}
+  .chip.active{background:#0f4c4c; color:#fff; border-color:#0f4c4c}
+  .features{max-width:1000px; margin:30px auto; padding:0 20px; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px}
   .feat{background:#f0fdfa; border:1px solid #ccfbf1; border-radius:16px; padding:20px}
-  .feat h3{margin:8px 0 6px} .feat p{margin:0; color:#475569; font-size:14px; line-height:1.5}
-  /* PROBLEMS */
   .wrap{max-width:1000px; margin:10px auto 40px; padding:0 20px}
   .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px}
-  .card{background:#fff; border:1px solid #e2e8f0; border-radius:16px; padding:18px; text-decoration:none; color:#0f172a; display:block; box-shadow:0 2px 8px rgba(0,0,0,0.05)}
-  .card:hover{border-color:#0f4c4c; transform:translateY(-3px)}
+  .card{background:#fff; border:1px solid #e2e8f0; border-radius:16px; padding:18px; text-decoration:none; color:#0f172a; display:block}
   .badge{display:inline-block; padding:4px 10px; border-radius:20px; font-size:12px; font-weight:bold}
   .Easy{background:#dcfce7; color:#166534} .Medium{background:#fef9c3; color:#854d0e} .Hard{background:#fee2e2; color:#991b1b}
-  .card h3{margin:10px 0 6px} .card p{margin:0; color:#64748b; font-size:14px}
-  .footer{text-align:center; padding:30px; background:#0a4a4a; color:#a7f3d0; font-size:14px}
+  .footer{text-align:center; padding:30px; background:#0a4a4a; color:#a7f3d0}
+  /* Popup */
+  .modal{display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:50; align-items:center; justify-content:center; padding:16px}
+  .modal-box{background:#fff; border-radius:16px; padding:22px; max-width:420px; width:100%}
 </style>
 </head>
 <body>
 
-<!-- NAV -->
 <div class="nav">
   <div class="logo"><span>✔</span> codeportal</div>
-  <div class="nav-links"><a href="#">Product</a><a href="#problems">Problems</a><a href="#">Use cases</a><a href="#">Pricing</a><a href="#">Resources</a></div>
-  <div><a class="btn-login" href="#problems">Login</a><a class="btn-signup" href="#problems">Start Test →</a></div>
+  <div class="nav-links"><a href="#">Product</a><a href="#problems">Problems</a><a href="#">Use cases</a><a href="#">Pricing</a></div>
+  <div><a class="btn-signup" href="#problems">Start Test →</a></div>
 </div>
 
-<!-- HERO -->
 <div class="hero">
-  <div class="shape s1"></div><div class="shape s2"></div><div class="shape s3"></div>
+  <div class="shape s1"></div><div class="shape s2"></div>
   <h1>Assessment software<br>tailored for students</h1>
   <p>Avoid boring theory and pointless interviews. See your coding progress. Take Python tests to prove your skills and knowledge.</p>
   <a class="btn-yellow" href="#problems">Create your online assessment →</a>
 </div>
 
-<!-- PREVIEW LIKE IN SCREENSHOT -->
+<!-- WORKING PREVIEW -->
 <div class="preview">
-  <div class="preview-top"><span>✔ Skills and knowledge assessment</span><span>🕒 Test sheets review</span></div>
-  <div class="preview-body">
-    <div class="preview-left">
-      <b>Test configuration</b><br><small>100% completed</small>
-      <div class="bar"><i></i></div>
-      <small>✅ 20 Problems &nbsp; • &nbsp; ⭐ Easy to Hard &nbsp; • &nbsp; ⚡ Instant Result</small>
+  <div class="preview-top">
+    <button class="tab active" onclick="showTab('config',this)">✔ Skills and knowledge assessment</button>
+    <button class="tab" onclick="showTab('review',this)">🕒 Test sheets review</button>
+  </div>
+
+  <!-- TAB 1 : CONFIG + DATES -->
+  <div id="tab-config">
+    <div class="preview-body">
+      <div class="preview-left">
+        <b style="font-size:18px; cursor:pointer" onclick="openModal()">⚙️ Test configuration ▸</b><br>
+        <small>Click to view / edit test settings</small>
+        <div class="bar"><i></i></div>
+        <small>✅ 20 Problems • ⭐ Easy to Hard • ⚡ Instant Result</small><br>
+        <span class="chip active" onclick="filterLevel('All',this)">All</span>
+        <span class="chip" onclick="filterLevel('Easy',this)">Easy</span>
+        <span class="chip" onclick="filterLevel('Medium',this)">Medium</span>
+        <span class="chip" onclick="filterLevel('Hard',this)">Hard</span>
+      </div>
+      <div class="date-box">
+        <b>📅 Dates</b> <span id="dateLabel" style="color:#0f4c4c; font-weight:700">All dates</span><br>
+        <small>Pick a test date - test is open every day</small>
+        <input type="date" id="testDate" onchange="changeDate(this.value)">
+        <div style="margin-top:12px">👤 Respondent view • 📊 Live Score</div>
+        <div style="margin-top:8px; color:#16a34a; font-weight:700" id="liveLabel">● Live Now - Start Anytime</div>
+        <button onclick="openModal()" style="margin-top:12px; background:#0f4c4c; color:#fff; border:none; padding:10px 16px; border-radius:8px; font-weight:700; cursor:pointer">View Test Details</button>
+      </div>
     </div>
-    <div style="flex:1; background:#f1f5f9; border-radius:12px; padding:14px; font-size:14px; color:#334155">
-      <b>📅 Dates &nbsp; All dates</b><br><br>
-      👤 Respondent view &nbsp; • &nbsp; 📊 Live Score<br><br>
-      <span style="color:#16a34a; font-weight:700">● Live Now - Start Anytime</span>
+  </div>
+
+  <!-- TAB 2 : REVIEW -->
+  <div id="tab-review" style="display:none; padding:18px">
+    <h3 style="margin:0 0 8px">📋 Test sheets review</h3>
+    <p style="color:#475569; margin:0 0 12px">Your progress so far. Solve problems to increase your score.</p>
+    <div style="display:flex; gap:12px; flex-wrap:wrap">
+      <div style="background:#f0fdfa; padding:14px 18px; border-radius:12px; flex:1"><b style="font-size:22px">{{ best|length }} / 20</b><br><small>Solved</small></div>
+      <div style="background:#fefce8; padding:14px 18px; border-radius:12px; flex:1"><b style="font-size:22px">{{ 20 - (best|length) }}</b><br><small>Remaining</small></div>
+      <div style="background:#f0fdfa; padding:14px 18px; border-radius:12px; flex:1"><b style="font-size:22px">100%</b><br><small>Test Completed Setup</small></div>
     </div>
+    <a href="#problems" style="display:inline-block; margin-top:14px; background:#0f4c4c; color:#fff; padding:10px 18px; border-radius:8px; text-decoration:none; font-weight:700">Continue Test →</a>
   </div>
 </div>
 
-<!-- FEATURES -->
 <div class="features">
-  <div class="feat"><div style="font-size:28px">🧩</div><h3>20 Coding Problems</h3><p>From Easy to Hard - strings, lists, maths, logic.</p></div>
-  <div class="feat"><div style="font-size:28px">⚡</div><h3>Instant Checking</h3><p>Run your Python code in browser and see pass / fail immediately.</p></div>
-  <div class="feat"><div style="font-size:28px">🏆</div><h3>Track Progress</h3><p>See how many tests you passed and which problems you solved.</p></div>
-  <div class="feat"><div style="font-size:28px">🎓</div><h3>For Students</h3><p>No login needed. Perfect for college assessment & practice.</p></div>
+  <div class="feat"><div style="font-size:28px">🧩</div><h3>20 Coding Problems</h3><p>Strings, lists, maths, logic - Easy to Hard.</p></div>
+  <div class="feat"><div style="font-size:28px">⚡</div><h3>Instant Checking</h3><p>Run Python in browser and see pass / fail immediately.</p></div>
+  <div class="feat"><div style="font-size:28px">🏆</div><h3>Track Progress</h3><p>See solved count live in Test sheets review.</p></div>
+  <div class="feat"><div style="font-size:28px">🎓</div><h3>For Students</h3><p>No login needed. Perfect for college assessment.</p></div>
 </div>
 
-<!-- PROBLEMS LIST -->
 <div class="wrap" id="problems">
-  <h2 style="font-size:28px; margin:10px 0 6px">Choose Your Test 👇</h2>
-  <p style="color:#64748b; margin:0 0 18px">Click any problem to start coding. No login required.</p>
-  <div class="grid">
+  <h2>Choose Your Test 👇</h2>
+  <p style="color:#64748b">Click any problem to start. Filter by Easy / Medium / Hard above.</p>
+  <div class="grid" id="problemGrid">
     {% for slug, p in problems.items() %}
-    <a class="card" href="/problem/{{ slug }}">
+    <a class="card" data-level="{{ p.level }}" href="/problem/{{ slug }}">
       <span class="badge {{ p.level }}">{{ p.level }}</span>
       <h3>{{ p.title }}</h3>
       <p>{{ p.text }}</p>
@@ -101,7 +125,55 @@
     </a>
     {% endfor %}
   </div>
+  <p id="noResult" style="display:none; text-align:center; color:#64748b">No problems in this level for this date filter.</p>
 </div>
+
+<!-- MODAL -->
+<div class="modal" id="configModal" onclick="if(event.target==this) closeModal()">
+  <div class="modal-box">
+    <h2 style="margin:0">⚙️ Test configuration</h2>
+    <p style="color:#64748b; font-size:14px">This test is configured and 100% ready.</p>
+    <div class="config-item"><span>Total Problems</span><b>20</b></div>
+    <div class="config-item"><span>Duration</span><b>60 Minutes</b></div>
+    <div class="config-item"><span>Language</span><b>Python</b></div>
+    <div class="config-item"><span>Passing Score</span><b>50%</b></div>
+    <div class="config-item"><span>Attempts</span><b>Unlimited</b></div>
+    <div class="config-item"><span>Date</span><b id="modalDate">All dates - Open Everyday</b></div>
+    <div class="config-item"><span>Status</span><b style="color:#16a34a">● Live Now</b></div>
+    <button onclick="closeModal(); document.getElementById('problems').scrollIntoView({behavior:'smooth'})" style="width:100%; margin-top:16px; background:#0f4c4c; color:#fff; border:none; padding:12px; border-radius:10px; font-weight:800; cursor:pointer">Start Test Now →</button>
+    <button onclick="closeModal()" style="width:100%; margin-top:8px; background:#fff; border:1px solid #ddd; padding:10px; border-radius:10px; cursor:pointer">Close</button>
+  </div>
+</div>
+
+<script>
+function showTab(name, btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-config').style.display = name=='config' ? 'block' : 'none';
+  document.getElementById('tab-review').style.display = name=='review' ? 'block' : 'none';
+}
+function openModal(){ document.getElementById('configModal').style.display='flex'; }
+function closeModal(){ document.getElementById('configModal').style.display='none'; }
+function changeDate(v){
+  if(!v){ document.getElementById('dateLabel').innerText='All dates'; document.getElementById('modalDate').innerText='All dates - Open Everyday'; document.getElementById('liveLabel').innerText='● Live Now - Start Anytime'; return; }
+  let d = new Date(v+'T00:00:00');
+  let txt = d.toLocaleDateString('en-IN',{day:'numeric', month:'short', year:'numeric'});
+  document.getElementById('dateLabel').innerText = txt;
+  document.getElementById('modalDate').innerText = txt;
+  document.getElementById('liveLabel').innerText = '● Test scheduled for ' + txt;
+}
+function filterLevel(level, el){
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  let count=0;
+  document.querySelectorAll('#problemGrid .card').forEach(card=>{
+    let show = level=='All' || card.dataset.level==level;
+    card.style.display = show ? 'block' : 'none';
+    if(show) count++;
+  });
+  document.getElementById('noResult').style.display = count==0 ? 'block' : 'none';
+}
+</script>
 
 <div class="footer">CodePortal • Made for Python Learners • Practice • Build • Win 🏆</div>
 </body>
